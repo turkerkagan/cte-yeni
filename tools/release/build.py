@@ -9,7 +9,7 @@ source_prefix=root.relative_to(repo)
 commit=subprocess.check_output(['git','-c','core.fsmonitor=false','rev-parse','HEAD'],cwd=repo,text=True).strip()
 dirty=bool(subprocess.check_output(['git','-c','core.fsmonitor=false','status','--porcelain'],cwd=repo))
 if dirty and not args.allow_dirty:raise SystemExit('Commit source before final release')
-archive=pathlib.Path(args.python_archive).resolve();runtime_hash='97dae5274cc54867065e8d5a3226e48c35017ed332a0fdb0e27d5b5821961297'
+archive=pathlib.Path(args.python_archive).resolve();runtime_hash='d012f3aa29cf07436dae8aea1fec0fd195c2612a0b059b1f915ae0afb9ad1f62'
 if hashlib.sha256(archive.read_bytes()).hexdigest()!=runtime_hash:raise SystemExit('Official Python SHA256 mismatch')
 out=pathlib.Path(args.output).resolve();out.mkdir(parents=True,exist_ok=True)
 if out==root or root in out.parents:raise SystemExit('Output must be outside source')
@@ -44,8 +44,8 @@ with tempfile.TemporaryDirectory(prefix='cte-release-') as tmp:
         shutil.copytree(source,site/name,ignore=shutil.ignore_patterns('__pycache__','*.pyc','*.so','*.dylib'))
         distribution=importlib.metadata.distribution(name);metadata=pathlib.Path(distribution._path)
         shutil.copytree(metadata,site/metadata.name,ignore=shutil.ignore_patterns('__pycache__','*.pyc'));deps[name]=distribution.version
-    (runtime/'python313._pth').write_text('python313.zip\n.\nLib/site-packages\n',encoding='utf-8')
-    info={'version':'3.13.16','platform':'Windows x64','source':'https://www.python.org/downloads/release/python-31316/','archiveSha256':runtime_hash,'dependencies':deps,'windowsExecution':'pending'}
+    (runtime/'python315._pth').write_text('python315.zip\n.\nLib/site-packages\n',encoding='utf-8')
+    info={'version':'3.15.2','platform':'Windows x64','source':'https://www.python.org/downloads/release/python-3152/','archiveSha256':runtime_hash,'dependencies':deps,'windowsExecution':'pending'}
     (dst/'runtime/manifest.json').write_text(json.dumps(info,indent=2)+'\n',encoding='utf-8')
     for file in dst.rglob('*'):
         if not file.is_file():continue
@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix='cte-release-') as tmp:
         if file.is_symlink() or (file.suffix.lower() in {'.so','.dylib','.node','.exe','.dll','.pyd'} and rel.parts[0]!='runtime' and not windows_console):raise SystemExit('Foreign native binary: '+str(rel))
         if file.name in {'.env','auth.json','hot'} or file.suffix in {'.sql','.log','.sqlite'}:raise SystemExit('Private artifact: '+str(rel))
     files={file.relative_to(dst).as_posix():hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(dst.rglob('*')) if file.is_file()}
-    manifest={'format':1,'sourceCommit':commit,'candidate':dirty,'platform':'Windows x64','files':files,'institutionAcceptance':'pending','php':'>=8.2','python':info}
+    manifest={'format':1,'sourceCommit':commit,'candidate':dirty,'platform':'Windows x64','files':files,'institutionAcceptance':'pending','php':json.loads((dst/'composer.json').read_text(encoding='utf-8'))['require']['php'],'python':info}
     (dst/'release.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     final=out/('cte-portal-'+commit[:8]+('-candidate' if dirty else '')+'-windows-x64.zip')
     with zipfile.ZipFile(final,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:

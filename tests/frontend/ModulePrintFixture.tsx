@@ -6,6 +6,7 @@ import '../../resources/css/app.css';
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'ModulePrint',
         url: location.pathname,

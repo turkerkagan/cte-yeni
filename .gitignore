@@ -25,3 +25,6 @@
 /uploads/
 /.claude/
 /.vscode/
+
+/.cte-local/
+/.phpunit.cache/

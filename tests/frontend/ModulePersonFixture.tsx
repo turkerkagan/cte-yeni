@@ -55,6 +55,7 @@ const props = list
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: list ? 'ModuleRecords' : 'ModuleRecordEditor',
         url: location.pathname,

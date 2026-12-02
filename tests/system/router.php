@@ -32,7 +32,9 @@ if (str_contains($response->headers->get('Content-Type', ''), 'text/html')) {
     $probe = <<<'JS'
 <script>
 (() => {
- const page = JSON.parse(document.getElementById('app').getAttribute('data-page'));
+ const payload = document.querySelector('script[data-page="app"]');
+ if (!payload) return;
+ const page = JSON.parse(payload.textContent);
  const ready = () => {
   if (page.component === 'StaffTree') return document.querySelectorAll('.react-flow__node').length === page.props.nodes.length;
   if (['People','ModuleRecords'].includes(page.component)) return !!document.querySelector('.data-table') && document.querySelectorAll('.data-table tbody tr').length === page.props.rows.length;

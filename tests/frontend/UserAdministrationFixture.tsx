@@ -66,6 +66,7 @@ const props = editor
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: editor ? 'UserEditor' : 'Users',
         url: location.pathname + location.search,

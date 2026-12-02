@@ -31,6 +31,8 @@ before(async () => {
         url: 'http://localhost/',
         pretendToBeVisual: true,
     });
+    // JSDOM does not implement the navigation timing API used by Inertia.
+    Object.defineProperty(dom.window.performance, 'getEntriesByType', { value: () => [] });
     for (const name of [
         'window',
         'document',

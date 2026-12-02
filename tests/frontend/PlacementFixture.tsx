@@ -38,6 +38,7 @@ const props = {
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'PlacementEditor',
         props: { ...props, errors: {} },

@@ -4,7 +4,7 @@ Doğrulanan ortam: Windows 64 bit, PHP 8.0.30, web kökü
 `D:\xampp\htdocs`. Kullanıcı yalnız web köküne dosya kopyalayabiliyor;
 elle EXE/BAT çalıştıramıyor. Mevcut eski PHP uygulaması çalışıyor.
 
-Laravel 12 uygulaması PHP >= 8.2 gerektirir. Hazır vendor ve arayüz
+Laravel 13 uygulaması PHP >= 8.6 gerektirir. Hazır vendor ve arayüz
 dosyaları bu çalışma ortamı gereksinimini ortadan kaldırmaz. Güncel PHP
 desteği doğrulanmadan tam uygulama mevcut sunucuya kopyalanmamalıdır.
 
@@ -27,7 +27,7 @@ doğrulanmalıdır.
 ## 2. Yalnız deneme uygulamasına güncel PHP tanımla
 
 Bilgi işlem mevcut uygulamanın PHP 8.0 ayarlarını koruyarak yalnız yeni
-uygulama için PHP >= 8.2 ile bir Apache handler veya ayrı web sitesi
+uygulama için PHP >= 8.6 ile bir Apache handler veya ayrı web sitesi
 tanımlayabilir. Yeni PHP dosyaları çevrimdışı getirilebilir; tüm XAMPP'ın
 değiştirilmesi veya sunucunun internete bağlanması zorunlu değildir.
 Gerçek yöntem mevcut Apache yapılandırmasına bağlıdır.
@@ -58,7 +58,7 @@ doğrulamasından önce eski çalışan uygulama değiştirilmez.
 ## Bilgi işleme iletilecek talep
 
 Mevcut eski uygulamayı etkilemeden, `D:\xampp\htdocs\x` klasöründeki
-Laravel deneme uygulaması için PHP 8.2 veya üzeri çalışma desteği
+Laravel deneme uygulaması için PHP 8.6 veya üzeri çalışma desteği
 tanımlanmasını istiyoruz. Bağımlılıklar hazır ve çevrimdışı getirilecek;
 sunucuda Composer/npm kurulumu veya internet erişimi gerekmeyecek.
 Deneme ayrı bir MySQL veritabanında yapılacak.

@@ -18,6 +18,7 @@ const nodes = Array.from({ length: 100 }, (_, i) => ({
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'StaffTree',
         url: location.pathname,

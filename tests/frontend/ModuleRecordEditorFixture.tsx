@@ -41,6 +41,7 @@ const labels = [
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'ModuleRecordEditor',
         url: location.pathname,

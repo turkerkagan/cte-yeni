@@ -6,7 +6,7 @@ header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 
-$required = ['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'hash', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml', 'zip'];
+$required = ['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'gd', 'hash', 'iconv', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml', 'zip'];
 $extensions = [];
 foreach ($required as $name) {
     $extensions[$name] = extension_loaded($name);
@@ -18,7 +18,7 @@ foreach (['mod_rewrite', 'mod_actions', 'mod_cgi', 'mod_cgid', 'mod_fcgid', 'mod
 }
 $report = [
     'php_version' => PHP_VERSION,
-    'php_82_or_newer' => PHP_VERSION_ID >= 80200,
+    'php_86_or_newer' => PHP_VERSION_ID >= 80600,
     'operating_system_family' => PHP_OS_FAMILY,
     'process_bits' => PHP_INT_SIZE * 8,
     'php_interface' => PHP_SAPI,
@@ -54,7 +54,7 @@ $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QU
 </head>
 <body><main>
     <h1>CTE ortam kontrolü</h1>
-    <p class="result">PHP: <strong><?= $escape(PHP_VERSION) ?></strong> — <?= PHP_VERSION_ID >= 80200 ? 'Uygulamanın PHP sürümü gereksinimi karşılanıyor.' : 'Mevcut Laravel uygulaması için ayrı PHP 8.2 veya üzeri gerekiyor.' ?></p>
+    <p class="result">PHP: <strong><?= $escape(PHP_VERSION) ?></strong> — <?= PHP_VERSION_ID >= 80600 ? 'Uygulamanın PHP sürümü gereksinimi karşılanıyor.' : 'Mevcut Laravel uygulaması için ayrı PHP 8.6 veya üzeri gerekiyor.' ?></p>
     <p>Bu dosya yalnız ortam bilgilerini okur. Dosya değiştirmez, veritabanına bağlanmaz ve program çalıştırmaz.</p>
     <p>Aşağıdaki sonucu kopyalayabilir veya ekran görüntüsünü paylaşabilirsin. <code>true</code> yüklü, <code>false</code> yüklü değil, <code>null</code> okunamadı demektir.</p>
     <p>CGI/FastCGI modülünün yüklü olması, klasörden ayrı PHP çalıştırma izni bulunduğunu kanıtlamaz.</p>

@@ -1,3 +1,12 @@
+# The local XAMPP setup can delegate the portal entry point to its PHP-FPM socket.
+<IfModule proxy_fcgi_module>
+    <Files "index.php">
+        <If "-f '%{DOCUMENT_ROOT}/.cte-local/php-fpm.enabled'">
+            SetHandler "proxy:unix:%{DOCUMENT_ROOT}/.cte-local/php-fpm.sock|fcgi://localhost/"
+        </If>
+    </Files>
+</IfModule>
+
 Require all granted
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>

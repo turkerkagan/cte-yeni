@@ -112,8 +112,8 @@ try {
     await page.route('**/calisma-merkezi?synthetic=missing', async (route) => {
         const response = await route.fetch();
         const html = (await response.text()).replace(
-            '&quot;component&quot;:&quot;Workspace&quot;',
-            '&quot;component&quot;:&quot;SyntheticMissingPage&quot;',
+            '"component":"Workspace"',
+            '"component":"SyntheticMissingPage"',
         );
         assert.ok(html.includes('SyntheticMissingPage'), 'Test must replace the real Inertia page name.');
         await route.fulfill({ response, body: html });

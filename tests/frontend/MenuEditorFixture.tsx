@@ -31,6 +31,7 @@ const navigation = [
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'MenuEditor',
         url: location.pathname,

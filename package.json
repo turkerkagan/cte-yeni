@@ -3,13 +3,13 @@
     "private": true,
     "type": "module",
     "engines": {
-        "node": ">=20.19.0"
+        "node": "^26.13.1"
     },
     "scripts": {
         "dev": "vite",
-        "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json",
+        "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit && node node_modules/typescript-native/bin/tsc -p tsconfig.tests.json",
         "test:table": "npm run test:frontend",
-        "build": "tsc --noEmit && vite build",
+        "build": "node node_modules/typescript-native/bin/tsc --noEmit && vite build",
         "test:frontend": "node tests/frontend/run.mjs",
         "lint": "eslint resources/js tests/frontend --max-warnings=0",
         "format:check": "prettier --check resources/js tests/frontend tests/browser/*.mjs tools/check-bundle.mjs *.json *.mjs",
@@ -18,26 +18,27 @@
         "check:bundle": "node tools/check-bundle.mjs"
     },
     "dependencies": {
-        "@inertiajs/react": "^2.0",
+        "@inertiajs/react": "^3.11.0",
         "@xyflow/react": "12.10.2",
-        "react": "^19.0",
-        "react-dom": "^19.0"
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     },
     "devDependencies": {
-        "@eslint/js": "^9.39.5",
-        "@playwright/test": "^1.64.1",
-        "@types/jsdom": "^21.1.7",
-        "@types/node": "^22.0",
+        "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.65.1",
+        "@types/jsdom": "^30.0.0",
+        "@types/node": "^26.6.11",
         "@types/react": "^19.0",
         "@types/react-dom": "^19.0",
-        "@vitejs/plugin-react": "^4.3",
-        "esbuild": "^0.25.12",
-        "eslint": "^9.39.5",
-        "jsdom": "^26.1.0",
-        "laravel-vite-plugin": "^1.2",
-        "prettier": "^3.9.10",
-        "typescript": "^5.7",
-        "typescript-eslint": "^8.71.2",
-        "vite": "^6.0"
+        "@vitejs/plugin-react": "^6.3.0",
+        "esbuild": "^0.28.2",
+        "eslint": "^10.16.0",
+        "jsdom": "^31.0.1",
+        "laravel-vite-plugin": "^3.2.1",
+        "prettier": "^3.10.1",
+        "typescript": "npm:@typescript/typescript6@^6.0.2",
+        "typescript-eslint": "^8.74.0",
+        "typescript-native": "npm:typescript@^7.0.2",
+        "vite": "^8.4.0"
     }
 }

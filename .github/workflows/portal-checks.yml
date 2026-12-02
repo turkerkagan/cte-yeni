@@ -28,18 +28,18 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.6'
           extensions: pdo_mysql, pdo_sqlite, mbstring, dom, fileinfo, zip, curl, gd
           tools: composer:v2
           coverage: none
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
           cache: npm
           cache-dependency-path: package-lock.json
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.15'
       - name: Locked dependencies and local assets
         run: |
           composer install --no-interaction --prefer-dist --no-scripts
@@ -81,7 +81,7 @@ jobs:
       - name: Build and verify offline Windows runtime
         run: |
           $Runtime = Join-Path $env:RUNNER_TEMP 'python-windows.zip'
-          Invoke-WebRequest https://www.python.org/ftp/python/3.13.16/python-3.13.16-embed-amd64.zip -OutFile $Runtime
+          Invoke-WebRequest https://www.python.org/ftp/python/3.15.2/python-3.15.2-embed-amd64.zip -OutFile $Runtime
           $Php = (Get-Command php.exe -CommandType Application).Source
           # setup-php stores the PHAR as 'composer' beside php.exe and exposes a function.
           $Composer = Join-Path (Split-Path $Php) 'composer'
@@ -100,11 +100,11 @@ jobs:
       - name: Empty installation and backup restore on Windows MariaDB
         run: |
           $DatabaseArchive = Join-Path $env:RUNNER_TEMP 'mariadb-windows.zip'
-          Invoke-WebRequest https://archive.mariadb.org/mariadb-10.11.18/winx64-packages/mariadb-10.11.18-winx64.zip -OutFile $DatabaseArchive
-          if ((Get-FileHash $DatabaseArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '1e36bb0834718e56fd53e150978b55429e5da921a97c07c16b41086c0c61099c') { throw 'MariaDB official SHA256 mismatch' }
+          Invoke-WebRequest https://archive.mariadb.org/mariadb-12.3.4/winx64-packages/mariadb-12.3.4-winx64.zip -OutFile $DatabaseArchive
+          if ((Get-FileHash $DatabaseArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '178020ae8ff7d0caf77b5a3ad7e33e574e13001352d31b02503f97224e4b1f77') { throw 'MariaDB official SHA256 mismatch' }
           $DatabaseRoot = Join-Path $env:RUNNER_TEMP 'mariadb-binary'
           Expand-Archive $DatabaseArchive $DatabaseRoot
-          $ServerBinary = Get-ChildItem $DatabaseRoot -Recurse -Filter mysqld.exe | Select-Object -First 1
+          $ServerBinary = Get-ChildItem $DatabaseRoot -Recurse -Filter mariadbd.exe | Select-Object -First 1
           $Installer = Get-ChildItem $DatabaseRoot -Recurse | Where-Object {$_.Name -in @('mysql_install_db.exe','mariadb-install-db.exe')} | Select-Object -First 1
           if (-not $ServerBinary -or -not $Installer) { throw 'MariaDB portable tools missing' }
           $BinaryDirectory = Split-Path $ServerBinary.FullName
@@ -138,8 +138,8 @@ jobs:
             $Configuration | Set-Content (Join-Path $TestRoot '.env') -Encoding utf8NoBOM
             $env:CTE_SYSTEM_DIRECTORY=$Private
             $env:CTE_PYTHON_BINARY=Join-Path $TestRoot 'runtime/python/python.exe'
-            $env:CTE_TEST_MYSQLDUMP=Join-Path $BinaryDirectory 'mysqldump.exe'
-            $env:CTE_TEST_MYSQL=Join-Path $BinaryDirectory 'mysql.exe'
+            $env:CTE_TEST_MYSQLDUMP=Join-Path $BinaryDirectory 'mariadb-dump.exe'
+            $env:CTE_TEST_MYSQL=Join-Path $BinaryDirectory 'mariadb.exe'
             php (Join-Path $TestRoot 'tests/system/installation.php') --rehearse-empty-install
             if ($LASTEXITCODE -ne 0) { throw 'Windows installation/restore rehearsal failed' }
             & tests/system/tasks.ps1 -Php (Get-Command php.exe -CommandType Application).Source -Root $TestRoot -Output (Join-Path (Join-Path $env:RUNNER_TEMP 'cte-release') 'windows-tasks-report.json')

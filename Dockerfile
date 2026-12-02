@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS frontend
+FROM node:26-bookworm-slim AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -7,7 +7,7 @@ COPY public ./public
 COPY vite.config.js tsconfig.json ./
 RUN npm run build
 
-FROM php:8.4-apache-bookworm
+FROM php:8.6-apache-bookworm
 ENV PORT=8080 \
     APACHE_DOCUMENT_ROOT=/var/www/html/public \
     CTE_PYTHON_BINARY=/opt/cte-python/bin/python \
@@ -18,7 +18,7 @@ RUN apt-get update \
        libonig-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
        python3 python3-venv \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring zip bcmath gd opcache \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring zip bcmath gd \
     && python3 -m venv /opt/cte-python \
     && /opt/cte-python/bin/pip install --no-cache-dir \
        openpyxl==3.1.5 xlrd==2.0.2 et-xmlfile==2.0.0 \

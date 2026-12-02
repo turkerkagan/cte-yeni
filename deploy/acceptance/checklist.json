@@ -1,7 +1,7 @@
 {
   "format": 1,
   "status": "institution_acceptance_pending",
-  "requiredEnvironment": "Windows x64/XAMPP, PHP >=8.2, supported MariaDB, PowerShell 5.1+, isolated test database and private backup directory",
+  "requiredEnvironment": "Windows x64/Apache, PHP >=8.6, MariaDB 12.3 LTS, PowerShell 5.1+, isolated test database and private backup directory",
   "evidenceMustMatch": [
     "release sourceCommit",
     "release.json checksums",

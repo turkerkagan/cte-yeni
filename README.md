@@ -27,11 +27,13 @@ Mevcut `.env` dosyasının üzerine yazmayın. Web kökü `public` dizini olmal�
 
 Uygulama doğrudan `htdocs` içindedir. `http://localhost/` giriş adresidir; ana liste `/portal`, yönetim `/yonetim`, erişim politikaları `/yonetim/erisim-politikalari` adresindedir. Kök `.htaccess`, istekleri `public` dizinine aktarır ve kaynak, yapılandırma, yedek ve eski uygulama dizinlerini HTTP erişimine kapatır. Önceki `/portal-next/public/...` adresleri yeni kök adrese yönlenir.
 
+Yerel XAMPP kurulumunda `.cte-local/php-fpm.enabled` dosyası varsa Apache portalın giriş dosyasını yerel PHP 8.6 FPM soketine aktarır. `.cte-local` klasörü çalışma ortamına özeldir.
+
 Klasör taşırken gizli dosyaları da taşıyın. Özellikle `.env` içindeki mevcut `APP_KEY` korunmalı, `APP_URL=http://localhost` olmalıdır. Anahtar üretmek mevcut şifreli veriler ve oturumlar için taşıma yöntemi değildir. Taşıma sonrası `php artisan config:clear`, `php artisan route:clear` ve `php artisan view:clear` çalıştırılabilir.
 
 ## Kurulum ve güncelleme
 
-PHP 8.2 veya üzeri ve MySQL/MariaDB gerekir. Geliştirme derlemesi Node.js 22 kullanır. Yeni çevrimdışı kurulum yapılandırıcısı `cte` veritabanını ve `cte_next_` tablo grubunu seçer.
+PHP 8.6 ve MySQL/MariaDB gerekir. Windows kabul ortamı MariaDB 12.3 LTS kullanır. Geliştirme derlemesi Node.js 26 LTS kullanır. Yeni çevrimdışı kurulum yapılandırıcısı `cte` veritabanını ve `cte_next_` tablo grubunu seçer.
 
 Yedek alındıktan sonra şema güncellemeleri:
 
@@ -52,7 +54,7 @@ Mevcut kullanıcılar aktarılacaksa önce aktarım yöntemi belirlenmelidir; ra
 ## Geliştirme kontrolleri
 
 ```sh
-php vendor/bin/phpunit --do-not-cache-result
+php vendor/bin/phpunit --do-not-record-test-run-history
 composer analyse
 composer format:check
 npm run typecheck
@@ -64,4 +66,4 @@ npm run check:bundle
 npm run test:browser
 ```
 
-Tarayıcı testleri için önce `npx playwright install chromium` çalıştırılır. Otomatik testler yalıtılmış test veritabanlarını kullanır.
+Derleme ve tür denetimi TypeScript 7, ESLint ise TypeScript 6 uyumluluk paketini kullanır. Tarayıcı testleri için önce `npx playwright install chromium` çalıştırılır. Otomatik testler yalıtılmış test veritabanlarını kullanır.

@@ -124,6 +124,7 @@ router.get = (_url, data) => {
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: form ? 'PersonEditor' : 'People',
         props: { ...props, errors: {} },

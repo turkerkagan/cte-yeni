@@ -7,6 +7,7 @@ import '../../resources/css/app.css';
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'Organization',
         url: location.pathname,

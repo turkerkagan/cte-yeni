@@ -1,5 +1,5 @@
 """Real cookie/CSRF HTTP acceptance and 10-client performance on disposable fixtures."""
-import concurrent.futures, http.cookiejar, html, json, math, os, pathlib, platform, re, time
+import concurrent.futures, http.cookiejar, json, math, os, pathlib, platform, re, time
 import urllib.error, urllib.parse, urllib.request
 
 root = pathlib.Path(os.environ['CTE_SYSTEM_DIRECTORY']).resolve()
@@ -32,7 +32,7 @@ class Client:
     def login(self, user):
         response = self.request('/giris',inertia=False)
         assert response[0] == 200
-        page = json.loads(html.unescape(re.search(r'data-page="([^"]+)"',response[1].decode()).group(1)))
+        page = json.loads(re.search(r'<script data-page="app" type="application/json">(.*?)</script>', response[1].decode(), re.S).group(1))
         self.version = page['version']
         response = self.request('/giris','POST',{'username':f'synthetic{user}','password':settings['password']},inertia=False)
         assert response[0] == 200, (user,response[0])

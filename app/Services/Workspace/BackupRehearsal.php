@@ -61,13 +61,15 @@ final class BackupRehearsal
         $settings = DB::connection()->getConfig();
         $prefix = DB::connection()->getTablePrefix();
         abort_if($target === $settings['database'], 422);
+        $definitions = [];
         foreach ($payload['ddl'] as $name => $ddl) {
-            if (! preg_match('/^[a-z0-9_]+$/D', $name) || ! preg_match('/^CREATE TABLE `'.preg_quote($prefix.$name, '/').'`\s*\(/', $ddl)
+            if (! is_string($name) || ! is_string($ddl) || ! preg_match('/^[a-z0-9_]+$/D', $name) || ! preg_match('/^CREATE TABLE `'.preg_quote($prefix.$name, '/').'`\s*\(/', $ddl)
                 || preg_match('/`[^`]+`\s*\.\s*`|;\s*\S/', $ddl)) {
                 throw new RuntimeException('Prova şeması başka veritabanına başvuramaz.');
             }
+            $definitions[] = $ddl;
         }
-        if ($payload['ddl'] === []) {
+        if ($definitions === []) {
             throw new RuntimeException('Yedekte MariaDB şema tanımları yok.');
         }
         $created = false;
@@ -79,8 +81,11 @@ final class BackupRehearsal
             DB::purge('portal_rehearsal');
             $copy = DB::connection('portal_rehearsal');
             $copy->statement('SET FOREIGN_KEY_CHECKS=0');
-            foreach ($payload['ddl'] as $ddl) {
-                $copy->unprepared($ddl);
+            foreach ($definitions as $ddl) {
+                $statement = $copy->getPdo()->prepare($ddl);
+                if ($statement === false || ! $statement->execute()) {
+                    throw new RuntimeException('Prova tablosu oluşturulamadı.');
+                }
             }
             $counts = [];
             foreach ($payload['tables'] as $table => $rows) {

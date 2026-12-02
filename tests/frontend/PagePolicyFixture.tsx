@@ -88,6 +88,7 @@ const props = personal
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: personal ? 'UserEditor' : 'PagePolicies',
         url: location.pathname + location.search,

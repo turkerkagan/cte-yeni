@@ -7,6 +7,7 @@ const endpoint = '/__synthetic_no_write_endpoint';
 void createInertiaApp({
     page: {
         flash: {},
+        rescuedProps: [],
         rememberedState: {},
         component: 'ModuleRecords',
         url: location.pathname,

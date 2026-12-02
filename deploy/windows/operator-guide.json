@@ -29,7 +29,7 @@
     "Complete deploy/acceptance/checklist.json on the target machine and preserve evidence with exact release hash. Windows execution and institution approval are distinct from local macOS tests."
   ],
   "environment": [
-    "PHP >=8.2 with Composer platform check enabled; supported MariaDB/InnoDB; Windows x64 PowerShell >=5.1; bundled Python 3.13.16 x64.",
+    "PHP >=8.6 with Composer platform check enabled; supported MariaDB/InnoDB; Windows x64 PowerShell >=5.1; bundled Python 3.15.2 x64.",
     "No Composer/npm/pip/internet at institution; vendor, built assets, Windows Python and pure Python spreadsheet dependencies are in ZIP.",
     "Runtime Python/license provenance is in runtime/manifest.json and third-party notices. Mac native dependencies are rejected; Symfony Windows hiddeninput.exe is retained for secure interactive password input."
   ]
