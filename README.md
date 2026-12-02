@@ -22,7 +22,7 @@ GitHub Actions, `main` dalındaki güncellemeler için Windows paketini üretir.
 
 3. Apache VirtualHost’unun web kökünü `C:/CTE/portal-next/public` olarak ayarla. Kurum ağına açmadan önce giriş, yetkiler, kayıt, Excel ve yedekten geri yükleme akışlarını dene. [Apache örneği](deploy/windows/apache-vhost.conf.example) · [Windows işletim kılavuzu](deploy/windows/operator-guide.json)
 
-Mevcut bir kurulumu güncellerken [Update.ps1](deploy/windows/Update.ps1) ve ayrı bir sürüm klasörü kullan. Güncelleme öncesinde veritabanı ve dosya yedeği al, mevcut `.env` ile `APP_KEY` değerini koru. Kurum ağındaki kabul testi kurum bilgisayarında yapılır.
+Mevcut bir kurulumu güncellerken [Update.ps1](deploy/windows/Update.ps1) ve ayrı bir sürüm klasörü kullan. Güncelleme öncesinde veritabanı ve dosya yedeği al, mevcut `.env` ile `APP_KEY` değerini koru. Kurum ağındaki kabul testi kurum bilgisayarında yapılır. Windows zamanlanmış görevleri kullanılacaksa görevleri o bilgisayarda işletim kılavuzuna göre doğrula.
 
 ## Teknoloji ve son gelişmeler
 

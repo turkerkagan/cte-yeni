@@ -13,6 +13,10 @@ if ((Split-Path $Private -Leaf) -notmatch '^cte-system-[a-f0-9]{12}$' -or
 $Prefix = 'CTE-Test-' + [Guid]::NewGuid().ToString('N').Substring(0,12)
 $Names = @("$Prefix-PrivateDocuments", "$Prefix-Scheduler")
 $Checks = [System.Collections.Generic.List[string]]::new()
+# Hosted CI has no guaranteed interactive desktop. Use this same runner identity
+# for the disposable tasks without changing the production registration.
+$RunnerIdentity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$RunnerPrincipal = New-ScheduledTaskPrincipal -UserId $RunnerIdentity -LogonType S4U
 try {
     # Register twice: updates must reuse the same two tasks, never create duplicates.
     & (Join-Path $Root 'deploy/windows/Tasks.ps1') -Php $Php -Root $Root -Register -TaskPrefix $Prefix
@@ -21,16 +25,24 @@ try {
         $Task = Get-ScheduledTask -TaskName $Name -ErrorAction Stop
         if ($Task.Actions.Execute -ne $Php -or $Task.Actions.WorkingDirectory -ne $Root) { throw "Invalid action: $Name" }
         $Checks.Add("registered_idempotent_$Name")
+        Set-ScheduledTask -TaskName $Name -Principal $RunnerPrincipal -ErrorAction Stop | Out-Null
         $Started = Get-Date
         Start-ScheduledTask -TaskName $Name -ErrorAction Stop
         $Finished = $false
+        $ObservedRun = $false
         for ($Attempt=0; $Attempt -lt 90; $Attempt++) {
             Start-Sleep -Milliseconds 500
             $Info = Get-ScheduledTaskInfo -TaskName $Name
             $State = (Get-ScheduledTask -TaskName $Name).State
-            if ($Info.LastRunTime -ge $Started.AddSeconds(-1) -and $State -ne 'Running' -and $Info.LastTaskResult -eq 0) { $Finished = $true; break }
+            if ($Info.LastRunTime -ge $Started.AddSeconds(-1) -and $State -ne 'Running') {
+                $ObservedRun = $true
+                $Finished = $Info.LastTaskResult -eq 0
+                break
+            }
         }
-        if (-not $Finished) { throw "Task did not complete successfully: $Name" }
+        if (-not $Finished) {
+            throw "Task did not complete successfully: $Name (observed=$ObservedRun, state=$State, result=$($Info.LastTaskResult), lastRun=$($Info.LastRunTime.ToString('o')))"
+        }
         $Checks.Add("executed_exit_zero_$Name")
     }
     $StatePath = Join-Path $Root 'storage/app/private/operations/state.json'
