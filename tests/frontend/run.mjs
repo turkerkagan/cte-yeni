@@ -1,12 +1,9 @@
 import { build } from 'esbuild';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-
-const directory = await mkdtemp(join(tmpdir(), 'cte-table-tests-'));
+// Keep the bundles under node_modules so CJS and ESM resolve external packages by name.
+const directory = await mkdtemp(join(resolve('node_modules'), '.cte-table-tests-'));
 try {
     const output = join(directory, 'table-tests.cjs');
     await build({
@@ -28,17 +25,7 @@ try {
             platform: 'node',
             format: 'cjs',
             jsx: 'automatic',
-            plugins: [
-                {
-                    name: 'dom-test-runtime',
-                    setup(builder) {
-                        builder.onResolve(
-                            { filter: /^(jsdom|react(?:\/.*)?|react-dom(?:\/.*)?)$/ },
-                            (args) => ({ path: require.resolve(args.path), external: true }),
-                        );
-                    },
-                },
-            ],
+            external: ['jsdom', 'react', 'react/*', 'react-dom', 'react-dom/*'],
         });
         const checks = spawnSync(process.execPath, ['--test', dialogs], { stdio: 'inherit' });
         process.exitCode = checks.status ?? 1;
