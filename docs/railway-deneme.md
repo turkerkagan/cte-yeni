@@ -1,6 +1,8 @@
 # Railway deneme yayını
 
-Kaynak repo `turkerkagan/Cte-test`. Dockerfile PHP 8.4/Apache, derlenmiş
+> Arşiv notu. Güncel kurum kurulumu ve indirme bağlantısı [README](../README.md) içindedir.
+
+Bu belge önceki deneme kurulumunu anlatır. Dockerfile PHP 8.4/Apache, derlenmiş
 arayüz, üretim Composer paketleri, MySQL istemcisi ve Excel motorunun
 Python/openpyxl/xlrd bağımlılıklarını birlikte hazırlar.
 

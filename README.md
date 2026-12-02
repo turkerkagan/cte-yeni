@@ -1,57 +1,50 @@
-# Portal Next
+# Kurum Portalı · CTE Yeni
 
-Laravel, Inertia ve React ile geliştirilen kurum portalı.
+Kurum içi kullanım için personel yetkileri, hükümlü kayıtları ve birim iş akışlarını yöneten Laravel ve React uygulaması. Kaynak kodu [turkerkagan/cte-yeni](https://github.com/turkerkagan/cte-yeni) deposunda, yerel çalışma kopyası Mac’te XAMPP’ın `htdocs` klasöründedir.
 
-İnternet kopyası: [glossidigital.com/cte-test](https://glossidigital.com/cte-test/).
-Hosting kurulumu ve bağımsız veritabanı kopyası için
-[yayın notlarına](docs/glossidigital-hosting.md) bakın.
+## İndir ve kur
 
-## Veritabanı
+**[Güncel Windows x64 kurulum ZIP’ini indir](https://github.com/turkerkagan/cte-yeni/releases/latest/download/cte-portal-windows-x64.zip)** · [Yayın ve SHA-256 bilgisi](https://github.com/turkerkagan/cte-yeni/releases/latest)
 
-Ana yerel veritabanı **`cte`**’dir. Portal Next tabloları öneksiz kullanır.
-Örnekler: `cte.users`, `cte.people`, `cte.institution_records`.
+ZIP uygulama kodunu, üretim PHP bağımlılıklarını, derlenmiş arayüzü ve Excel araçları için gömülü Python’u içerir. Kurum bilgisayarında WampServer, PHP ve MariaDB ayrıca kurulur. Uygulama paketi çevrimdışı kurulabilir. Kurumun `.env` dosyası, veritabanı ve yüklenen belgeler kendi ortamında tutulur.
 
-Eski uygulamanın öneksiz tabloları korunur. Yeni şema kurulumu eski kullanıcı ve kayıtları otomatik aktarmaz. Ayrıntılı tablo grupları ve kurallar için [veritabanı düzeni](docs/veritabani-duzeni.md) belgesine bakın.
+GitHub Actions, `main` dalındaki güncellemeler için Windows paketini üretir. Windows denetimleri başarılı olduğunda sürüm yayımlanır ve yukarıdaki bağlantı güncel paketi gösterir.
 
-```dotenv
-DB_CONNECTION=mysql
-DB_DATABASE=cte
-DB_TABLE_PREFIX=
-```
+1. Windows x64 bilgisayarında **WampServer 3.4.3**, **PHP 8.6.0** ve **MariaDB 12.3.4 LTS** kur. Yeni kurulum için boş `cte` veritabanı ve uygulamaya ait bir veritabanı hesabı hazırla. [WampServer ve MariaDB eklentisi](https://wampserver.aviatechno.net/)
+2. ZIP’i aç. Örneğin, arşivdeki `portal-next` klasörünü `C:\CTE` altına çıkar. PowerShell’de paket bütünlüğünü doğrula ve ilk kurulumu başlat:
 
-Bağlantı sunucusu, kullanıcı ve parola `.env` dosyasında tutulur. Hostingde
-veritabanı adı farklıysa `CTE_HOSTED_DATABASE` ile aynı ad açıkça tanımlanır.
-Mevcut `.env` dosyasının üzerine yazmayın. Web kökü `public` dizini olmalıdır.
+   ```powershell
+   $Php = 'C:\wamp64\bin\php\php8.6.0\php.exe'
+   $Root = 'C:\CTE\portal-next'
+   & $Php "$Root\tools\release\verify.php"
+   & "$Root\deploy\windows\Install.ps1" -Php $Php -Root $Root -Administrator portaladmin
+   ```
 
-### XAMPP htdocs kökünde çalışma
+3. Apache VirtualHost’unun web kökünü `C:/CTE/portal-next/public` olarak ayarla. Kurum ağına açmadan önce giriş, yetkiler, kayıt, Excel ve yedekten geri yükleme akışlarını dene. [Apache örneği](deploy/windows/apache-vhost.conf.example) · [Windows işletim kılavuzu](deploy/windows/operator-guide.json)
 
-Uygulama doğrudan `htdocs` içindedir. `http://localhost/` giriş adresidir; ana liste `/portal`, yönetim `/yonetim`, erişim politikaları `/yonetim/erisim-politikalari` adresindedir. Kök `.htaccess`, istekleri `public` dizinine aktarır ve kaynak, yapılandırma, yedek ve eski uygulama dizinlerini HTTP erişimine kapatır. Önceki `/portal-next/public/...` adresleri yeni kök adrese yönlenir.
+Mevcut bir kurulumu güncellerken [Update.ps1](deploy/windows/Update.ps1) ve ayrı bir sürüm klasörü kullan. Güncelleme öncesinde veritabanı ve dosya yedeği al, mevcut `.env` ile `APP_KEY` değerini koru. Kurum ağındaki kabul testi kurum bilgisayarında yapılır.
 
-Yerel XAMPP kurulumunda `.cte-local/php-fpm.enabled` dosyası varsa Apache portalın giriş dosyasını yerel PHP 8.6 FPM soketine aktarır. `.cte-local` klasörü çalışma ortamına özeldir.
+## Teknoloji ve son gelişmeler
 
-Klasör taşırken gizli dosyaları da taşıyın. Özellikle `.env` içindeki mevcut `APP_KEY` korunmalı, `APP_URL=http://localhost` olmalıdır. Anahtar üretmek mevcut şifreli veriler ve oturumlar için taşıma yöntemi değildir. Taşıma sonrası `php artisan config:clear`, `php artisan route:clear` ve `php artisan view:clear` çalıştırılabilir.
+| Bileşen | Mevcut durum |
+| --- | --- |
+| PHP | **8.6.0**, güncel kararlı seri. Proje PHP **8.6+** gerektirir. |
+| Arka uç | **Laravel 13.44.1**, Inertia Laravel **3.8.0** |
+| Arayüz | **React 19.3.1**, Inertia React **3.11.0** |
+| Derleme | **Node.js 26 LTS**, **Vite 8.4.0**, **TypeScript 7.0.2** |
+| Kurum sunucusu | **Windows x64**, WampServer **3.4.3**, Apache **2.4.71**, MariaDB **12.3.4 LTS** hedefi |
+| Excel | Windows paketi içinde **Python 3.15.2** |
 
-## Kurulum ve güncelleme
+- PHP 8.6 ve Laravel 13 geçişi tamamlandı. Yerel Apache, portalı PHP 8.6 FPM üzerinden çalıştırıyor.
+- Vite 8 geçişinde ilk yüklenen sıkıştırılmış JavaScript yaklaşık **%20** küçüldü. Mevcut tarayıcı hedefleri korundu.
+- PHP 8.6 ile yerelde **453 PHP testi**, **47 ön yüz testi** ve izole MariaDB üzerinde **234 uygulama kontrolü** geçti. Çevrimdışı ZIP’ten kurulum ve geri yükleme provası **26 kontrolü** geçti.
+- Dağıtım hedefi kurumun Windows sunucusu. Railway denemesi duraklatıldı.
 
-PHP 8.6 ve MySQL/MariaDB gerekir. Windows kabul ortamı MariaDB 12.3 LTS kullanır. Geliştirme derlemesi Node.js 26 LTS kullanır. Yeni çevrimdışı kurulum yapılandırıcısı `cte` veritabanını ve `cte_next_` tablo grubunu seçer.
+Portalda kayıt arama ve yönetimi, koğuş ve sayım, kurum birimi ekranları, kullanıcı ve sayfa yetkileri, Excel aktarımı, raporlama, işlem geçmişi ve yedekleme bulunur.
 
-Yedek alındıktan sonra şema güncellemeleri:
+## Yerel geliştirme
 
-```sh
-php artisan migrate --force
-```
-
-İlk yönetici, yalnız hazırlanmış boş yeni kullanıcı tablosunda oluşturulur. Parola terminalde gizli olarak sorulur:
-
-```sh
-php artisan portal:install-admin türker
-```
-
-Mevcut kullanıcılar aktarılacaksa önce aktarım yöntemi belirlenmelidir; rastgele ilk yönetici veya örnek kayıt oluşturmayın. Paylaşılan `cte` üzerinde `migrate:fresh` ve `db:wipe` engellenmiştir.
-
-19 Ekim 2026 yerel kurulumu: [doğrulama kaydı](docs/cte-veritabani-kurulum-20261019.json). Ön yedek, web erişimine kapalı `storage/app/private/administration/setup-backups` altında saklanır.
-
-## Geliştirme kontrolleri
+Mac’te giriş adresi `http://localhost/`, ana liste `/portal`, yönetim `/yonetim` ve erişim politikaları `/yonetim/erisim-politikalari` yolundadır. Yerel `cte` veritabanı MariaDB **10.4.28** üzerinde çalışır. Yeni Windows kurulumu da `cte` veritabanında öneksiz tablolar kullanır. Bağlantı bilgileri `.env` içinde tutulur.
 
 ```sh
 php vendor/bin/phpunit --do-not-record-test-run-history
@@ -66,4 +59,4 @@ npm run check:bundle
 npm run test:browser
 ```
 
-Derleme ve tür denetimi TypeScript 7, ESLint ise TypeScript 6 uyumluluk paketini kullanır. Tarayıcı testleri için önce `npx playwright install chromium` çalıştırılır. Otomatik testler yalıtılmış test veritabanlarını kullanır.
+Yerel proje için PHP 8.6 ve Node 26 araçlarını kullan. Tarayıcı testleri için önce `npx playwright install chromium` çalıştır. Otomatik testler yalıtılmış veritabanlarını kullanır.

@@ -1,5 +1,7 @@
 # GlossiDigital yayını
 
+> Arşiv notu. Güncel kurum kurulumu ve indirme bağlantısı [README](../README.md) içindedir.
+
 Uygulama adresi: https://glossidigital.com/cte-test/
 
 17 Kasım 2026 tarihinde yayımlandı. Giriş ekranı, oturum gerektiren ana
@@ -8,7 +10,7 @@ ile doğrulandı. Derlenmiş dosyalarda HTTP hatası veya JavaScript hatası
 görülmedi. Kaynak uygulama sürümü `1f796be107df2cc5a8ac74dd8fa667793dff5780`.
 
 Kaynak uygulama `/Applications/XAMPP/xamppfiles/htdocs` klasörüdür. İnternet
-kopyasının kodları `turkerkagan/Cte-test` reposunda tutulur. GitHub kaynak
+kopyası önceki deneme yayınına aitti. GitHub kaynak
 yedeğidir; uygulamayı kullanmak ve uzaktaki kayıtları yönetmek için `/cte-test/`
 adresine giriş yapılır. Kaynak kod güncellemelerinin görünmesi için sunucuya
 ayrıca yayın yapılmalıdır.

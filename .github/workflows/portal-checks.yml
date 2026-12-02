@@ -167,3 +167,56 @@ jobs:
           name: windows-offline-release
           path: '${{ runner.temp }}/cte-release/*'
           retention-days: 14
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-windows-main
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-offline-release
+          path: release
+      - name: Publish Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag="windows-$GITHUB_SHA"
+          archive="cte-portal-windows-x64.zip"
+          current_main() {
+            gh api "repos/$repo/git/ref/heads/main" --jq .object.sha
+          }
+
+          if [[ "$(current_main)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit exists. Skipping this release."
+            exit 0
+          fi
+
+          source_zip="release/cte-portal-${GITHUB_SHA:0:8}-windows-x64.zip"
+          report="release/cte-portal-${GITHUB_SHA:0:8}-windows-x64.json"
+          jq -e --arg sha "$GITHUB_SHA" '.sourceCommit == $sha and .candidate == false' "$report"
+          printf '%s  %s\n' "$(jq -er .sha256 "$report")" "$source_zip" | sha256sum --check
+          cp "$source_zip" "$archive"
+          sha256sum "$archive" > "$archive.sha256"
+
+          if draft=$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              exit 0
+            fi
+            gh release upload "$tag" "$archive" "$archive.sha256" --repo "$repo" --clobber
+          else
+            gh release create "$tag" "$archive" "$archive.sha256" --repo "$repo" \
+              --target "$GITHUB_SHA" --draft --title "Kurum Portalı Windows x64 · ${GITHUB_SHA:0:8}" \
+              --notes "Kaynak: $GITHUB_SHA. Windows paketleme, kurulum ve geri yükleme denetimleri geçti. Kurum sunucusundaki kabul testi ayrı yapılır."
+          fi
+
+          if [[ "$(current_main)" == "$GITHUB_SHA" ]]; then
+            gh release edit "$tag" --repo "$repo" --draft=false --latest=true
+          fi
