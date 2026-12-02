@@ -26,7 +26,8 @@ try {
         if ($Task.Actions.Execute -ne $Php -or $Task.Actions.WorkingDirectory -ne $Root) { throw "Invalid action: $Name" }
         $Checks.Add("registered_idempotent_$Name")
         Set-ScheduledTask -TaskName $Name -Principal $RunnerPrincipal -ErrorAction Stop | Out-Null
-        $Started = Get-Date
+        # The scheduler's timestamps and the runner's wall clock can differ.
+        $PreviousRun = (Get-ScheduledTaskInfo -TaskName $Name).LastRunTime
         Start-ScheduledTask -TaskName $Name -ErrorAction Stop
         $Finished = $false
         $ObservedRun = $false
@@ -34,14 +35,14 @@ try {
             Start-Sleep -Milliseconds 500
             $Info = Get-ScheduledTaskInfo -TaskName $Name
             $State = (Get-ScheduledTask -TaskName $Name).State
-            if ($Info.LastRunTime -ge $Started.AddSeconds(-1) -and $State -ne 'Running') {
+            if ($Info.LastRunTime -gt $PreviousRun -and $State -ne 'Running') {
                 $ObservedRun = $true
                 $Finished = $Info.LastTaskResult -eq 0
                 break
             }
         }
         if (-not $Finished) {
-            throw "Task did not complete successfully: $Name (observed=$ObservedRun, state=$State, result=$($Info.LastTaskResult), lastRun=$($Info.LastRunTime.ToString('o')))"
+            throw "Task did not complete successfully: $Name (observed=$ObservedRun, state=$State, result=$($Info.LastTaskResult), previousRun=$($PreviousRun.ToString('o')), lastRun=$($Info.LastRunTime.ToString('o')))"
         }
         $Checks.Add("executed_exit_zero_$Name")
     }
